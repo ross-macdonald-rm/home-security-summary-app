@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+secrets
+state
+.env
+*.token
+test
+docs

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+*.token
+secrets/
+state/
+.DS_Store
+*.db
+*.enc

@@ -1,0 +1,53 @@
+{
+  "name": "home-security-summary",
+  "version": "1.2.0",
+  "description": "What your Ring cameras saw last night, and whether it was normal",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "ring-mcp": "dist/src/index.js"
+  },
+  "engines": {
+    "node": "^22.19.0 || ^24 || ^26"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "node dist/src/index.js",
+    "start:mock": "RING_MCP_MOCK=1 node dist/src/index.js",
+    "auth": "node dist/src/auth/auth-cli.js",
+    "auth:status": "node dist/src/auth/auth-cli.js status",
+    "auth:logout": "node dist/src/auth/auth-cli.js logout",
+    "http-token": "node dist/src/auth/auth-cli.js http-token",
+    "agent": "sh scripts/agent.sh",
+    "demo": "node dist/scripts/demo.js",
+    "deploy": "sh deploy/online/deploy.sh",
+    "smoke": "node dist/scripts/smoke.js",
+    "check": "npm run typecheck && npm run lint && npm run build && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "luxon": "^3.7.2",
+    "nodemailer": "^10.6.8",
+    "ring-client-api": "^15.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar": "^8.1.10"
+  }
+}

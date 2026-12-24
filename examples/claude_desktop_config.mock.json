@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ring-demo": {
+      "command": "/Users/you/.local/opt/node24/bin/node",
+      "args": ["/path/to/ring-mcp/dist/src/index.js"],
+      "env": { "RING_MCP_MOCK": "1" }
+    }
+  }
+}

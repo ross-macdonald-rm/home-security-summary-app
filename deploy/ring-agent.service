@@ -1,0 +1,23 @@
+# Example for a Linux mini PC. Not tested: see docs/MOVING.md.
+# Copy to ~/.config/systemd/user/, change the paths, then:
+#   systemctl --user enable --now ring-agent && loginctl enable-linger
+[Unit]
+Description=Home security summary: background agent
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/ring-mcp
+Environment=RING_MCP_TOKEN_STORE=file RING_MCP_TIMEZONE=Europe/London
+ExecStart=/usr/bin/node dist/src/agent/cli.js run
+Restart=always
+RestartSec=30
+Nice=10
+MemoryMax=600M
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=%h/.local/state/ring-mcp %h/.cache/ring-mcp
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
