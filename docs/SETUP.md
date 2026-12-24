@@ -237,7 +237,7 @@ The bootstrap token is copied into the container's `/data` volume, where rotated
 
 ```bash
 npm run check         # tsc + eslint + build + vitest
-npm test              # about 200 tests: unit + integration (mock Ring, in-memory MCP, real STDIO process, HTTP, agent, dashboard)
+npm test              # nearly 300 tests: unit + integration (mock Ring, in-memory MCP, real STDIO process, HTTP, agent, dashboard)
 RING_MCP_TEST_KEYCHAIN=1 npm test   # also round-trips a throwaway item in your real Keychain
 npm run start:mock    # run the server with fixture data
 npm run demo          # the dashboard with an invented home

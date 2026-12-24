@@ -2,7 +2,7 @@
 
 How the page looks, reads and behaves. Last changed on 24 December 2026, to bring back the earlier layout with the newer fonts and details.
 
-**Visual reference:** [docs/images/summary.jpg](docs/images/summary.jpg), or run `npm run demo`. Both show an invented home. [docs/design/version-b.html](docs/design/version-b.html) is the design approved on 23 December, which the type, colours, icons, timeline and chart come from. Its layout is no longer used. Do not edit it: it is a record.
+**Visual reference:** [docs/images/summary.jpg](docs/images/summary.jpg), or run `npm run demo`. Both show an invented home.
 
 ## Direction
 

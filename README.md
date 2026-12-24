@@ -1,5 +1,7 @@
 # 🏠 Home security summary
 
+[![Tests](https://github.com/ross-macdonald-rm/home-security-summary-app/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ross-macdonald-rm/home-security-summary-app/actions/workflows/tests.yml)
+
 See what your Ring cameras recorded last night, look at the pictures that matter, and find out whether it was a normal night.
 
 It runs on your own Mac. It can look at your cameras, but it can't change anything. If you want to, you can share the reports with someone through a private link.
@@ -94,6 +96,7 @@ You can also ask Claude about your cameras. [Setup](docs/SETUP.md) shows you how
 - [How it was built](docs/BUILD_STORY.md): the steps, and what went wrong
 - [Architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md): how it's put together and kept safe
 - [Troubleshooting](docs/TROUBLESHOOTING.md): fix common problems
+- [Contributing](CONTRIBUTING.md): report a problem or make a change
 
 I set the requirements and made the decisions. The code, tests and docs were written with [Claude Code](https://claude.com/claude-code).
 
