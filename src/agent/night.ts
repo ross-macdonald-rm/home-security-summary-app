@@ -52,10 +52,10 @@ const eventsIn = (db: AgentDb, n: Night) => db.all<EventRow>(`SELECT * FROM even
 /** Every event in the hours that pictures are kept for, on the latest morning that has finished. */
 export const pictureEvents = (db: AgentDb, engine: Engine, cfg: AgentConfig, now: number) => eventsIn(db, lastNight(engine, cfg.media.pictureHours, now))
 
-/** The next event to fetch pictures for, if any. */
-export function nextForPictures(db: AgentDb, engine: Engine, cfg: AgentConfig, now: number): EventRow | undefined {
+/** The next event to fetch pictures for, if any. `skip` holds events that are waiting for another try. */
+export function nextForPictures(db: AgentDb, engine: Engine, cfg: AgentConfig, now: number, skip: readonly string[] = []): EventRow | undefined {
   const allowed = new Set(engine.cameras().filter((c) => c.imagery).map((c) => c.id))
-  return pictureEvents(db, engine, cfg, now).find((e) => allowed.has(e.camera_id) && e.recording_status === 'ready' && e.media_at === null)
+  return pictureEvents(db, engine, cfg, now).find((e) => allowed.has(e.camera_id) && e.recording_status === 'ready' && e.media_at === null && !skip.includes(e.id))
 }
 
 /** Compare one count with the counts on earlier nights. */

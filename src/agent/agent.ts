@@ -1,7 +1,8 @@
 import { promises as fs } from 'node:fs'
 import net from 'node:net'
 import type { DateTime } from 'luxon'
-import { RingAuthError, UnsupportedError, type RingGateway } from '../ring/gateway.js'
+import { RecordingTooLargeError, RingAuthError, type RingGateway } from '../ring/gateway.js'
+import { describeError } from '../util/errors.js'
 import { extractFrames, probeDurationSeconds, resolveFfmpeg, type MediaStore } from '../util/media.js'
 import { cleanNote, nextForNote, NOTE_MODEL, NOTE_SOURCE, type NoteWriter } from './ai/notes.js'
 import { analyseFrames, RECORDINGS_SCOPE } from './ai/analyse.js'
@@ -94,6 +95,8 @@ const HOME_SUMMARY = '🤖🏠 𝗛𝗼𝗺𝗲 𝗦𝘂𝗺𝗺𝗮𝗿𝘆:'
 const VISIT_GAP = 10 * MIN
 /** After the Mac has been asleep, an older night alert is no longer useful. */
 const NIGHT_MAX_AGE = 30 * MIN
+/** Waits before each new try at a recording that failed. The first three fit in the hour that the daily message waits for pictures. */
+const PICTURE_RETRIES = [5 * MIN, 15 * MIN, 30 * MIN, 120 * MIN]
 /** Silence longer than this means the program was not running, or the Mac was asleep. */
 const GAP_MS = 5 * MIN
 
@@ -120,6 +123,8 @@ export class Agent {
   private saved = 0
   private readonly heart: string
   private readonly noteFailures = new Map<string, number>()
+  /** Recordings that failed and will be tried again. A restart forgets them, which only means a few more tries. */
+  private readonly pictureRetries = new Map<string, { failures: number; at: number }>()
   private nightRetryAt = 0
   private dailyRetryAt = 0
 
@@ -421,6 +426,22 @@ export class Agent {
     return this.tools.extractFrames(ffmpeg, file, media.framesPerEvent, duration, 60_000, maskFilter(masks))
   }
 
+  /** Note why a recording gave no pictures, and plan another try. After the last one the event is left without. */
+  private pictureFailed(e: EventRow, err: unknown): void {
+    const { db, log } = this.d
+    const failures = (this.pictureRetries.get(e.id)?.failures ?? 0) + 1
+    const wait = err instanceof RecordingTooLargeError ? undefined : PICTURE_RETRIES[failures - 1]
+    const facts = { eventId: e.id, camera: e.camera_name, at: this.engine.clock.dateTime(e.ts), tries: failures, error: describeError(err) }
+    if (wait === undefined) {
+      this.pictureRetries.delete(e.id)
+      db.run('UPDATE events SET media_at = ? WHERE id = ?', this.now(), e.id)
+      log.error('pictures.gave_up', facts)
+      return
+    }
+    this.pictureRetries.set(e.id, { failures, at: this.now() + wait })
+    log.warn('pictures.failed', { ...facts, retryInMinutes: wait / MIN })
+  }
+
   /** Fetch one recording that deserves a closer look, keep a few frames, and analyse them if allowed. */
   private async taskEnrich(): Promise<number> {
     const { db, config, log } = this.d
@@ -430,13 +451,15 @@ export class Agent {
     const used = db.get<{ n: number }>('SELECT count(*) AS n FROM events WHERE media_at > ?', now - DAY_MS)?.n ?? 0
     if (used >= media.maxPerDay) return 10 * MIN
     const allowed = this.engine.cameras().filter((c) => c.imagery).map((c) => c.id)
+    const waiting = [...this.pictureRetries].filter(([, r]) => r.at > now).map(([id]) => id)
     const unusual = db.get<EventRow>(
       `SELECT * FROM events WHERE ts > ? AND score >= ? AND media_at IS NULL AND duplicate_of IS NULL AND recording_status = 'ready'
-         AND coalesce(label, 'review') <> 'routine' AND camera_id IN (SELECT value FROM json_each(?)) ORDER BY score DESC, ts DESC LIMIT 1`,
-      now - DAY_MS, media.minScore, JSON.stringify(allowed),
+         AND coalesce(label, 'review') <> 'routine' AND camera_id IN (SELECT value FROM json_each(?))
+         AND id NOT IN (SELECT value FROM json_each(?)) ORDER BY score DESC, ts DESC LIMIT 1`,
+      now - DAY_MS, media.minScore, JSON.stringify(allowed), JSON.stringify(waiting),
     )
     // Most nights have nothing unusual, so the pictures for the dashboard have a permission and a limit of their own.
-    const e = unusual ?? (db.hasConsent(NIGHT_PICTURES_SCOPE, 'ring') ? nextForPictures(db, this.engine, config.value, now) : undefined)
+    const e = unusual ?? (db.hasConsent(NIGHT_PICTURES_SCOPE, 'ring') ? nextForPictures(db, this.engine, config.value, now, waiting) : undefined)
     if (!e) return MIN
     const ffmpeg = await this.tools.resolveFfmpeg()
     if (!ffmpeg) return 60 * MIN
@@ -448,15 +471,20 @@ export class Agent {
       await gateway.downloadRecording(e.camera_id, e.id, file, this.d.maxRecordingBytes)
       const duration = await this.tools.probeDuration(ffmpeg, file)
       frames = await this.stills(ffmpeg, file, e.camera_name, duration)
+      if (!frames.length) throw new Error('No pictures could be read from the recording')
       db.run('UPDATE events SET media_at = ?, duration_s = coalesce(duration_s, ?) WHERE id = ?', now, duration, e.id)
     } catch (err) {
-      if (!(err instanceof UnsupportedError)) throw err
-      db.run('UPDATE events SET media_at = ? WHERE id = ?', now, e.id)
+      // Signed out: no recording would work, so the whole task waits instead of using up this one's tries.
+      if (err instanceof RingAuthError) throw err
+      this.pictureFailed(e, err)
       return MIN
     } finally {
       // Only the frames are kept, encrypted. The video stays in your Ring account.
       await fs.rm(file, { force: true })
     }
+    const failures = this.pictureRetries.get(e.id)?.failures
+    this.pictureRetries.delete(e.id)
+    if (failures) log.info('pictures.recovered', { eventId: e.id, camera: e.camera_name, tries: failures + 1 })
     if (retention.imageDays > 0 && frames.length) {
       db.tx(() => {
         db.run('DELETE FROM images WHERE event_id = ?', e.id)

@@ -92,6 +92,8 @@ Everything below is **off** until you turn it on. Permissions are recorded in th
 
 **Keeping pictures.** The agent fetches the recording of an event, keeps up to four still frames and deletes the video at once. On a Mac it looks through the whole recording first (one or two seconds each) and picks the moments with the most movement, or with a person or animal if macOS's built-in detector finds one. That detector often misses people at night, so not finding one means little. If nothing stands out, or the detector can't run, the frames are evenly spaced. It does this for every event between midnight and 6am, and for any other event scoring 45 or more. Frames are encrypted and deleted after 7 days. Only outdoor cameras are used unless you add one, for example with `config "cameras.Hallway.imagery" true`, and at most 100 recordings a day.
 
+If a recording can't be fetched or read, the agent tries again after 5, 15 and 30 minutes, and a last time after 2 hours. Each failure is written to `agent.log` with the reason: `pictures.failed` when it will try again, `pictures.gave_up` when it won't, and `pictures.recovered` when a later try worked. A recording over the size limit isn't tried again.
+
 If you gave this permission before version 1.2, give it again: the old one covered only events scoring 45 or more. Change the hours with `config media.pictureHours`.
 
 ```bash
@@ -288,5 +290,6 @@ The audit log is a hash chain, so edits and deletions inside it are detected. It
 | `Ring: signed_out` | `npm run auth`. The agent notices within 15 minutes. |
 | `Ring: offline` | Check the internet connection. Missed events are collected afterwards. |
 | "Agent database key is missing" | The Keychain item was deleted. The encrypted parts of the database cannot be recovered. Move the `agent` folder away and run `install` to start again. |
+| An event has no pictures | Look for `pictures.failed` and `pictures.gave_up` in `agent.log` in the storage folder. They give the reason |
 | Too many alerts | Raise the notification score, or lower a camera's sensitivity |
 | Anything else | Read `agent.log` and `agent.stderr.log` in the storage folder |

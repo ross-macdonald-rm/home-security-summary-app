@@ -15,6 +15,7 @@ import { resolveFfmpeg } from '../util/media.js'
 import { sanitizeDeep } from '../util/sanitize.js'
 import {
   NotFoundError,
+  RecordingTooLargeError,
   RingAuthError,
   UnsupportedError,
   type CameraInfo,
@@ -374,6 +375,7 @@ export class RealRingGateway implements RingGateway {
       if (e instanceof RingAuthError || e instanceof SessionRenewedError || e instanceof TimeoutError) throw e
       throw new UnsupportedError(
         'Ring did not return a recording for this event. Recordings require an active Ring Protect (Ring Home) subscription, may still be processing, may have passed your video retention period, or may have been deleted.',
+        { cause: e },
       )
     }
     if (!url || !/^https:\/\//i.test(url)) throw new UnsupportedError('Ring did not return a recording URL for this event')
@@ -382,13 +384,13 @@ export class RealRingGateway implements RingGateway {
     const res = await withTimeout(fetch(url, { signal: AbortSignal.timeout(120_000), redirect: 'follow' }), 120_000, 'Recording download')
     if (!res.ok || !res.body) throw new UnsupportedError(`Recording download failed (HTTP ${res.status})`)
     const declared = Number(res.headers.get('content-length') ?? 0)
-    if (declared > maxBytes) throw new UnsupportedError(`Recording is larger than the ${Math.round(maxBytes / 1048576)} MB limit`)
+    if (declared > maxBytes) throw new RecordingTooLargeError(`Recording is larger than the ${Math.round(maxBytes / 1048576)} MB limit`)
 
     let bytes = 0
     const counter = new (await import('node:stream')).Transform({
       transform(chunk: Buffer, _enc, cb) {
         bytes += chunk.length
-        if (bytes > maxBytes) cb(new Error('Recording exceeded size limit'))
+        if (bytes > maxBytes) cb(new RecordingTooLargeError('Recording exceeded size limit'))
         else cb(null, chunk)
       },
     })

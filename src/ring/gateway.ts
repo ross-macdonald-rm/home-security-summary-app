@@ -151,3 +151,7 @@ export class NotFoundError extends Error {
 export class UnsupportedError extends Error {
   override name = 'UnsupportedError'
 }
+/** Trying again cannot help */
+export class RecordingTooLargeError extends UnsupportedError {
+  override name = 'RecordingTooLargeError'
+}
