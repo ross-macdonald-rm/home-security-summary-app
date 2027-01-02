@@ -241,6 +241,7 @@ npm test              # nearly 300 tests: unit + integration (mock Ring, in-memo
 RING_MCP_TEST_KEYCHAIN=1 npm test   # also round-trips a throwaway item in your real Keychain
 npm run start:mock    # run the server with fixture data
 npm run demo          # the dashboard with an invented home
+npm run demo -- quiet # or offline: other nights at the same home
 ```
 
 The test suite needs **no Ring account**. `src/ring/mock-gateway.ts` provides five fixture cameras across two locations (online, offline, low battery, no subscription, motion detection off) and a set of events with Ring detection tags. All tool logic runs against it through a real MCP client.

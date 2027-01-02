@@ -1,6 +1,8 @@
 /**
  * The dashboard with an invented home: no Ring account, no real footage, nothing kept.
- * Usage: npm run demo
+ * Usage: npm run demo                 a busy night, with part of it not checked
+ *        npm run demo -- quiet        an ordinary night, checked all the way through
+ *        npm run demo -- offline      a camera that went offline during the night and has not come back
  */
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import os from 'node:os'
@@ -18,6 +20,13 @@ import { NIGHT_PICTURES_SCOPE } from '../src/agent/night.js'
 const ZONE = 'Europe/London'
 const PORT = Number(process.env['DEMO_PORT'] ?? 8400)
 const DAYS = 60
+const NIGHTS = ['busy', 'quiet', 'offline'] as const
+const chosen = process.argv[2] ?? 'busy'
+if (!(NIGHTS as readonly string[]).includes(chosen)) {
+  process.stderr.write(`Unknown night "${chosen}". Choose one of: ${NIGHTS.join(', ')}.\n`)
+  process.exit(1)
+}
+const scenario = chosen as (typeof NIGHTS)[number]
 
 const CAMERAS = [
   { id: 1, name: 'Porch', kind: 'cocoa_doorbell_v2', doorbell: 1, battery: 81, rssi: -52 },
@@ -61,13 +70,15 @@ for (const c of CAMERAS) db.run('INSERT INTO cameras VALUES (?, ?, ?, ?, ?, ?, ?
 
 // Last night, whenever the demo is started: the latest night that has already ended.
 const night = today.minus({ days: now >= today.set({ hour: 6 }).toMillis() ? 0 : 1 })
-const outages = [
+const outages: Array<{ start: number; end: number | null }> = [
   { start: today.minus({ days: 3 }).set({ hour: 13 }).toMillis(), end: today.minus({ days: 3 }).set({ hour: 18, minute: 30 }).toMillis() },
   { start: night.set({ hour: 6 }).toMillis(), end: night.set({ hour: 6, minute: 45 }).toMillis() },
 ].filter((o) => o.end < now)
-/** Last night, checks stopped for a while, as they do when the Mac sleeps. The page must say so. */
-const asleep = { start: night.set({ hour: 3, minute: 5 }).toMillis(), end: night.set({ hour: 4, minute: 20 }).toMillis() }
-const outside = (camera: number, ts: number) => camera !== 3 || !outages.some((o) => ts >= o.start && ts <= o.end)
+if (scenario === 'quiet') outages.splice(1)
+if (scenario === 'offline') outages.splice(1, 1, { start: night.set({ hour: 1, minute: 40 }).toMillis(), end: null })
+/** On a busy night, checks stopped for a while, as they do when the Mac sleeps. The page must say so. */
+const asleep = scenario === 'busy' ? { start: night.set({ hour: 3, minute: 5 }).toMillis(), end: night.set({ hour: 4, minute: 20 }).toMillis() } : null
+const outside = (camera: number, ts: number) => camera !== 3 || !outages.some((o) => ts >= o.start && ts <= (o.end ?? now))
 
 for (let d = DAYS; d >= 0; d--) {
   const day = today.minus({ days: d })
@@ -96,12 +107,13 @@ for (let d = DAYS; d >= 0; d--) {
 
 const pictured: Array<[string, string]> = []
 for (const [camera, hour, minute, type, scene] of [[2, 1, 12, 'vehicle', 'car'], [2, 2, 31, 'human', 'gate'], [1, 2, 32, 'human', 'porch'], [3, 4, 47, null, 'side']] as const) {
+  if (scenario !== 'busy' && scene !== 'car') continue
   pictured.push([event(camera, night.set({ hour, minute, second: 20 }).toMillis(), type), scene])
 }
 
 const HEALTH_DAYS = 14
 for (let ts = now - HEALTH_DAYS * 86_400_000; ts <= now; ts += 15 * 60_000) {
-  if (ts > asleep.start && ts < asleep.end) continue
+  if (asleep && ts > asleep.start && ts < asleep.end) continue
   for (const c of CAMERAS) {
     const online = outside(c.id, ts)
     const low = c.battery !== null && c.battery <= 20

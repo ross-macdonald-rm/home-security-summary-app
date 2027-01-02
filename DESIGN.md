@@ -1,6 +1,6 @@
 # Design
 
-How the page looks, reads and behaves. Last changed on 24 December 2026, to bring back the earlier layout with the newer fonts and details.
+How the page looks, reads and behaves. Last changed on 30 December 2026: new colours and the Geist font, on the same layout.
 
 **Visual reference:** [docs/images/summary.jpg](docs/images/summary.jpg), or run `npm run demo`. Both show an invented home.
 
@@ -20,42 +20,42 @@ Tokens are CSS variables in `assets/dashboard/style.css`. Never write a colour a
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--ground` | `#edf1f3` | `#0c1012` | Behind the cards |
-| `--head` | `#17394a` | `#143342` | The band at the top |
+| `--ground` | `#f3f4f7` | `#08090c` | Behind the cards |
+| `--head` | `#10131a` | `#161a24` | The band at the top |
 | `--head-text` | `#ffffff` | `#ffffff` | Text and focus on the band |
-| `--head-muted` | `#bdd3dc` | `#b3cbd5` | Supporting text and button borders on the band |
-| `--page` | `#fcfdfd` | `#13181b` | Cards, notices, the pop-up |
-| `--subtle` | `#f2f5f6` | `#1c2327` | Title bars, notices in a card, hover, picture placeholder |
-| `--line` | `#e0e6e9` | `#2b353a` | Row lines, card borders |
-| `--control` | `#7d8c94` | `#71828b` | Button borders, chart axis |
-| `--text` | `#131b20` | `#e9eef0` | Text |
-| `--muted` | `#55646c` | `#a0aeb5` | Supporting text, neutral icons |
-| `--accent` | `#1b6a86` | `#7bc3db` | Links, focus, events, last night |
-| `--bar` | `#6d8794` | `#6f8894` | Earlier nights |
-| `--band` | `#e6eff2` | `#202d33` | Usual range |
-| `--attention` | `#8a4a00` | `#f0b866` | Attention text |
-| `--attention-mark` | `#c26700` | `#e79a35` | Attention shapes and icons, never text |
-| `--critical` | `#b02a2a` | `#f29a9a` | Offline |
-| `--critical-fill` | `#ebcfcf` | `#443537` | Offline block on the timeline |
+| `--head-muted` | `#aeb6c4` | `#a9b2c1` | Supporting text and button borders on the band |
+| `--page` | `#ffffff` | `#111419` | Cards, notices, the pop-up |
+| `--subtle` | `#f8f9fb` | `#181c23` | Title bars, notices in a card, hover, picture placeholder |
+| `--line` | `#e4e7ec` | `#272c36` | Row lines, card borders |
+| `--control` | `#7f8896` | `#717b8c` | Button borders, chart axis |
+| `--text` | `#10131a` | `#eceef2` | Text |
+| `--muted` | `#565e6b` | `#a0a8b6` | Supporting text, neutral icons |
+| `--accent` | `#2450d8` | `#8fadff` | Links, focus, events, last night |
+| `--bar` | `#7c879a` | `#6f7a8d` | Earlier nights |
+| `--band` | `#e6ecfb` | `#1b2440` | Usual range |
+| `--attention` | `#8f4700` | `#f0b866` | Attention text |
+| `--attention-mark` | `#cc6600` | `#e79a35` | Attention shapes and icons, never text |
+| `--critical` | `#b42318` | `#f59d95` | Offline |
+| `--critical-fill` | `#f5d3d0` | `#47292a` | Offline block on the timeline |
 
 **Meaning**
 
 - **Amber:** look at this. Unusual events, a battery to charge, a report that is out of date.
 - **Red:** a camera is or was offline. Nothing else.
 - **Stripes:** nothing confirms that a camera was working.
-- **Blue-green:** links and ordinary events. It never means "good".
+- **Blue:** links and ordinary events. It never means "good".
 - **Green is not used.** "Online" is neutral: it is the last known state, not a promise.
 - Colour always comes with words or a different shape.
 
 ## Type
 
-System font only: `-apple-system, system-ui, "Segoe UI", Roboto, sans-serif`. No web fonts.
+[Geist](https://vercel.com/font), then the system font: `Geist, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif`. The one font file, `assets/dashboard/geist.woff2`, is served with the page and never fetched from another site. Its licence sits beside it and must stay there. It has Latin letters only, so other scripts in camera names use the system font.
 
 | Use | Size / line height | Weight |
 |---|---|---|
-| Page name (`h1`) | 28px / 1.25, 24px on phones, `-.02em` | 600 |
+| Page name (`h1`) | 28px / 1.25, 24px on phones, `-.03em` | 600 |
 | Headline | 20px / 1.35, 18px on phones | 400 |
-| Section title (`h2`) | 18px / 1.35, `-.01em` | 600 |
+| Section title (`h2`) | 18px / 1.35, `-.015em` | 600 |
 | Event title (`h3`) | 16px / 1.4 | 600 |
 | Body | 16px / 1.5 | 400 |
 | Supporting detail | 14px / 1.45 | 400 |
@@ -182,7 +182,7 @@ If the last check is more than 2 hours old, or the report is out of date, the co
 
 - The page only reads. No forms, tracking, outside requests, or storage in the browser.
 - Everything from the server is inserted as text. Never use `innerHTML` or anything like it: camera names are untrusted.
-- Keep the content security policy in `src/agent/web.ts` as it is. It blocks `style="…"` attributes, so set changing sizes with `element.style.x = …`.
+- Keep the content security policy in `src/agent/web.ts` as it is. Fonts, like everything else, come only from the page's own address. It blocks `style="…"` attributes, so set changing sizes with `element.style.x = …`.
 - Pictures are never cached. Never add download or share buttons.
 - Never identify anyone, or suggest that the page can.
 - No camera ids, scores, keys or addresses in what the page receives or shows.
@@ -190,7 +190,7 @@ If the last check is more than 2 hours old, or the report is out of date, the co
 
 ## Working on the page
 
-1. Keep it to plain HTML, CSS and JavaScript in `assets/dashboard`. No framework, build step, component library or web font.
+1. Keep it to plain HTML, CSS and JavaScript in `assets/dashboard`. No framework, build step, component library or other font.
 2. Decide things on the Mac and show them on the page. The page does not work out what is unusual or what to do.
 3. Reuse a token or component before adding one. A new one goes in this file first.
 4. New fields in the report are optional. The page must work with reports that lack them.

@@ -1,18 +1,20 @@
+/* Geist, https://vercel.com/font, SIL Open Font License: geist-licence.txt. It is served with the page, never from another site. */
+@font-face { font-family: Geist; src: url("/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
   color-scheme: light dark;
-  --ground: #edf1f3; --head: #17394a; --head-text: #ffffff; --head-muted: #bdd3dc; --page: #fcfdfd; --subtle: #f2f5f6; --line: #e0e6e9; --control: #7d8c94; --text: #131b20; --muted: #55646c; --accent: #1b6a86; --bar: #6d8794; --band: #e6eff2; --attention: #8a4a00; --attention-mark: #c26700; --critical: #b02a2a; --critical-fill: #ebcfcf;
+  --ground: #f3f4f7; --head: #10131a; --head-text: #ffffff; --head-muted: #aeb6c4; --page: #ffffff; --subtle: #f8f9fb; --line: #e4e7ec; --control: #7f8896; --text: #10131a; --muted: #565e6b; --accent: #2450d8; --bar: #7c879a; --band: #e6ecfb; --attention: #8f4700; --attention-mark: #cc6600; --critical: #b42318; --critical-fill: #f5d3d0;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font: Geist, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
 }
-@media (prefers-color-scheme: dark) { :root { --ground: #0c1012; --head: #143342; --head-muted: #b3cbd5; --page: #13181b; --subtle: #1c2327; --line: #2b353a; --control: #71828b; --text: #e9eef0; --muted: #a0aeb5; --accent: #7bc3db; --bar: #6f8894; --band: #202d33; --attention: #f0b866; --attention-mark: #e79a35; --critical: #f29a9a; --critical-fill: #443537; } }
+@media (prefers-color-scheme: dark) { :root { --ground: #08090c; --head: #161a24; --head-muted: #a9b2c1; --page: #111419; --subtle: #181c23; --line: #272c36; --control: #717b8c; --text: #eceef2; --muted: #a0a8b6; --accent: #8fadff; --bar: #6f7a8d; --band: #1b2440; --attention: #f0b866; --attention-mark: #e79a35; --critical: #f59d95; --critical-fill: #47292a; } }
 
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--s5); }
 body { margin: 0; background: var(--ground); color: var(--text); font: 16px/1.5 var(--font); }
 main, footer, .top > div { max-width: 908px; margin: 0 auto; padding: 0 var(--s5); }
 h1, h2, h3, p, figure, ul { margin: 0; padding: 0; } ul { list-style: none; }
-h1 { font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
-h2 { font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; } h3 { font-size: 16px; line-height: 1.4; font-weight: 600; }
+h1 { font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+h2 { font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -.015em; } h3 { font-size: 16px; line-height: 1.4; font-weight: 600; }
 strong { font-weight: 600; } .small { font-size: 14px; line-height: 1.45; } .muted { color: var(--muted); } .num { font-variant-numeric: tabular-nums; }
 .attention { color: var(--attention); font-weight: 600; } .critical { color: var(--critical); font-weight: 600; }
 a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; } a:hover { text-decoration-thickness: 2px; }
